@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = process.env.PORT || 3000;
 
   // API routes FIRST
   app.get("/api/health", (req, res) => {
@@ -16,15 +16,19 @@ async function startServer() {
   });
 
   // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  const isProd = process.env.NODE_ENV === "production" || process.env.NODE_ENV === "PROD";
+  
+  if (!isProd) {
+    console.log("Starting in DEVELOPMENT mode");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    // Production: Serve static files from dist
+    console.log("Starting in PRODUCTION mode");
     const distPath = path.join(process.cwd(), 'dist');
+    console.log("Serving static files from:", distPath);
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
